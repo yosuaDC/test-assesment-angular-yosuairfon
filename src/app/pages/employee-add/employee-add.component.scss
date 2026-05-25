@@ -1,0 +1,128 @@
+.page-container {
+  padding: 32px;
+  max-width: 900px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.form-card {
+  padding: 32px;
+}
+
+.form-row {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+.half-width {
+  flex: 1;
+  min-width: 280px;
+}
+
+.text-danger {
+  color: var(--danger-color);
+}
+
+.custom-dropdown-container {
+  position: relative;
+
+  .dropdown-trigger {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background-color: white;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    &.is-invalid {
+      border-color: var(--danger-color);
+    }
+
+    .chevron {
+      font-size: 10px;
+      transition: transform 0.2s ease;
+      color: var(--text-secondary);
+
+      &.open {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 4px;
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+
+    .dropdown-search {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-color);
+      
+      input {
+        margin-bottom: 0;
+      }
+    }
+
+    .dropdown-list {
+      list-style: none;
+      max-height: 200px;
+      overflow-y: auto;
+      margin: 0;
+      padding: 0;
+
+      li {
+        padding: 10px 16px;
+        cursor: pointer;
+        font-size: 14px;
+
+        &:hover {
+          background-color: var(--bg-color);
+          color: var(--primary-color);
+        }
+
+        &.dropdown-empty {
+          color: var(--text-secondary);
+          text-align: center;
+          cursor: default;
+          
+          &:hover {
+            background-color: transparent;
+            color: var(--text-secondary);
+          }
+        }
+      }
+    }
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-color);
+
+  .btn {
+    min-width: 120px;
+  }
+}

@@ -1,0 +1,134 @@
+<div *ngIf="notification" class="notification" [ngClass]="notification.type">
+  {{ notification.message }}
+</div>
+
+<div class="page-container">
+  <div class="page-header">
+    <h1>Employee Management</h1>
+    <button class="btn btn-primary" (click)="navigateToAdd()">
+      + Add Employee
+    </button>
+  </div>
+
+  <div class="card filters-card">
+    <div class="filters-row">
+      <div class="form-group mb-0">
+        <input 
+          type="text" 
+          class="form-control" 
+          placeholder="Search by name..." 
+          [ngModel]="paginationState.search.name"
+          (ngModelChange)="paginationState.search.name = $event; onSearchChange()"
+        >
+      </div>
+      <div class="form-group mb-0">
+        <select 
+          class="form-control" 
+          [ngModel]="paginationState.search.group"
+          (ngModelChange)="paginationState.search.group = $event; onSearchChange()"
+        >
+          <option value="">All Groups</option>
+          <option *ngFor="let group of groups" [value]="group">{{ group }}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th (click)="onSort('username')" class="sortable">
+              Username 
+              <span *ngIf="paginationState.sortColumn === 'username'">{{ paginationState.sortDirection === 'asc' ? '↑' : '↓' }}</span>
+            </th>
+            <th (click)="onSort('firstName')" class="sortable">
+              Name
+              <span *ngIf="paginationState.sortColumn === 'firstName'">{{ paginationState.sortDirection === 'asc' ? '↑' : '↓' }}</span>
+            </th>
+            <th (click)="onSort('email')" class="sortable">
+              Email
+              <span *ngIf="paginationState.sortColumn === 'email'">{{ paginationState.sortDirection === 'asc' ? '↑' : '↓' }}</span>
+            </th>
+            <th (click)="onSort('group')" class="sortable">
+              Group
+              <span *ngIf="paginationState.sortColumn === 'group'">{{ paginationState.sortDirection === 'asc' ? '↑' : '↓' }}</span>
+            </th>
+            <th (click)="onSort('basicSalary')" class="sortable">
+              Salary
+              <span *ngIf="paginationState.sortColumn === 'basicSalary'">{{ paginationState.sortDirection === 'asc' ? '↑' : '↓' }}</span>
+            </th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="isLoading">
+            <td colspan="7" class="text-center py-4">
+              <span class="spinner text-primary"></span> Loading...
+            </td>
+          </tr>
+          <tr *ngIf="!isLoading && employees.length === 0">
+            <td colspan="7" class="text-center py-4 text-secondary">
+              No employees found matching the criteria.
+            </td>
+          </tr>
+          <ng-container *ngIf="!isLoading">
+            <tr *ngFor="let emp of employees" (click)="viewDetail(emp.id)" class="clickable-row">
+              <td>{{ emp.username }}</td>
+              <td>{{ emp.firstName }} {{ emp.lastName }}</td>
+              <td>{{ emp.email }}</td>
+              <td><span class="badge badge-group">{{ emp.group }}</span></td>
+              <td>{{ formatCurrency(emp.basicSalary) }}</td>
+              <td>
+                <span class="badge" 
+                  [ngClass]="{'badge-success': emp.status === 'Active', 'badge-warning': emp.status === 'On Leave', 'badge-danger': emp.status === 'Inactive'}">
+                  {{ emp.status }}
+                </span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn btn-sm btn-warning" (click)="editEmployee(emp, $event)">Edit</button>
+                  <button class="btn btn-sm btn-danger" (click)="deleteEmployee(emp, $event)">Delete</button>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-container">
+      <div class="page-size">
+        <label>Items per page:</label>
+        <select class="form-control" [value]="paginationState.pageSize" (change)="onPageSizeChange($event)">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+      </div>
+      
+      <div class="pagination-info">
+        Showing {{ (paginationState.page - 1) * paginationState.pageSize + 1 }} to 
+        {{ Math.min(paginationState.page * paginationState.pageSize, totalRecords) }} 
+        of {{ totalRecords }} entries
+      </div>
+
+      <div class="pagination-controls">
+        <button 
+          class="btn btn-secondary" 
+          [disabled]="paginationState.page === 1"
+          (click)="onPageChange(paginationState.page - 1)"
+        >Previous</button>
+        <span class="page-current">{{ paginationState.page }} / {{ totalPages || 1 }}</span>
+        <button 
+          class="btn btn-secondary" 
+          [disabled]="paginationState.page === totalPages || totalPages === 0"
+          (click)="onPageChange(paginationState.page + 1)"
+        >Next</button>
+      </div>
+    </div>
+  </div>
+</div>

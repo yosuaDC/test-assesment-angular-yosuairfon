@@ -1,0 +1,124 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>{{ pageTitle }}</h1>
+  </div>
+
+  <div class="card form-card">
+    <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()">
+      
+      <div class="form-row">
+        <div class="form-group half-width">
+          <label for="username">Username <span class="text-danger">*</span></label>
+          <input type="text" id="username" class="form-control" formControlName="username" 
+                 [ngClass]="{'is-invalid': employeeForm.get('username')?.invalid && employeeForm.get('username')?.touched}">
+          <div *ngIf="employeeForm.get('username')?.invalid && employeeForm.get('username')?.touched" class="invalid-feedback">
+            Username is required.
+          </div>
+        </div>
+
+        <div class="form-group half-width">
+          <label for="email">Email <span class="text-danger">*</span></label>
+          <input type="email" id="email" class="form-control" formControlName="email" 
+                 [ngClass]="{'is-invalid': employeeForm.get('email')?.invalid && employeeForm.get('email')?.touched}">
+          <div *ngIf="employeeForm.get('email')?.hasError('required') && employeeForm.get('email')?.touched" class="invalid-feedback">
+            Email is required.
+          </div>
+          <div *ngIf="employeeForm.get('email')?.hasError('email') && employeeForm.get('email')?.touched" class="invalid-feedback">
+            Invalid email format.
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group half-width">
+          <label for="firstName">First Name <span class="text-danger">*</span></label>
+          <input type="text" id="firstName" class="form-control" formControlName="firstName" 
+                 [ngClass]="{'is-invalid': employeeForm.get('firstName')?.invalid && employeeForm.get('firstName')?.touched}">
+          <div *ngIf="employeeForm.get('firstName')?.invalid && employeeForm.get('firstName')?.touched" class="invalid-feedback">
+            First Name is required.
+          </div>
+        </div>
+
+        <div class="form-group half-width">
+          <label for="lastName">Last Name <span class="text-danger">*</span></label>
+          <input type="text" id="lastName" class="form-control" formControlName="lastName" 
+                 [ngClass]="{'is-invalid': employeeForm.get('lastName')?.invalid && employeeForm.get('lastName')?.touched}">
+          <div *ngIf="employeeForm.get('lastName')?.invalid && employeeForm.get('lastName')?.touched" class="invalid-feedback">
+            Last Name is required.
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group half-width">
+          <label for="birthDate">Birth Date <span class="text-danger">*</span></label>
+          <input type="date" id="birthDate" class="form-control" formControlName="birthDate" [max]="maxDate"
+                 [ngClass]="{'is-invalid': employeeForm.get('birthDate')?.invalid && employeeForm.get('birthDate')?.touched}">
+          <div *ngIf="employeeForm.get('birthDate')?.invalid && employeeForm.get('birthDate')?.touched" class="invalid-feedback">
+            Birth Date is required and cannot be in the future.
+          </div>
+        </div>
+
+        <div class="form-group half-width">
+          <label for="basicSalary">Basic Salary <span class="text-danger">*</span></label>
+          <input type="number" id="basicSalary" class="form-control" formControlName="basicSalary" min="0"
+                 [ngClass]="{'is-invalid': employeeForm.get('basicSalary')?.invalid && employeeForm.get('basicSalary')?.touched}">
+          <div *ngIf="employeeForm.get('basicSalary')?.hasError('required') && employeeForm.get('basicSalary')?.touched" class="invalid-feedback">
+            Basic Salary is required.
+          </div>
+          <div *ngIf="employeeForm.get('basicSalary')?.hasError('min') && employeeForm.get('basicSalary')?.touched" class="invalid-feedback">
+            Salary must be a positive number.
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group half-width">
+          <label for="status">Status <span class="text-danger">*</span></label>
+          <select id="status" class="form-control" formControlName="status"
+                  [ngClass]="{'is-invalid': employeeForm.get('status')?.invalid && employeeForm.get('status')?.touched}">
+            <option value="" disabled>Select Status</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            <option value="On Leave">On Leave</option>
+          </select>
+          <div *ngIf="employeeForm.get('status')?.invalid && employeeForm.get('status')?.touched" class="invalid-feedback">
+            Status is required.
+          </div>
+        </div>
+
+        <div class="form-group half-width custom-dropdown-container">
+          <label>Group <span class="text-danger">*</span></label>
+          <div class="dropdown-trigger" (click)="toggleDropdown()" [ngClass]="{'is-invalid': employeeForm.get('group')?.invalid && employeeForm.get('group')?.touched}">
+            {{ employeeForm.get('group')?.value || 'Select a group' }}
+            <span class="chevron" [ngClass]="{'open': isDropdownOpen}">▼</span>
+          </div>
+          <div *ngIf="employeeForm.get('group')?.invalid && employeeForm.get('group')?.touched" class="invalid-feedback">
+            Group is required.
+          </div>
+
+          <div class="dropdown-menu" *ngIf="isDropdownOpen">
+            <div class="dropdown-search">
+              <input type="text" placeholder="Search group..." class="form-control" (input)="onGroupSearch($event)" (click)="$event.stopPropagation()">
+            </div>
+            <ul class="dropdown-list">
+              <li *ngIf="filteredGroups.length === 0" class="dropdown-empty">No groups found</li>
+              <li *ngFor="let group of filteredGroups" (click)="selectGroup(group)">
+                {{ group }}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="isSaving">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving">
+          <span *ngIf="isSaving" class="spinner"></span>
+          <span *ngIf="!isSaving">{{ isEditMode ? 'Update Employee' : 'Save Employee' }}</span>
+        </button>
+      </div>
+      
+    </form>
+  </div>
+</div>
